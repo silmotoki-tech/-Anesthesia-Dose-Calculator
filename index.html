@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0B1D3A">
+<title>麻酔量計算 | にゅうた動物病院</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --navy-deep:#0B1D3A;
+  --navy:#142a4f;
+  --navy-soft:#1d3a66;
+  --ice:#EAF1FB;
+  --ice-card:#F6F9FE;
+  --gold:#C9A046;
+  --gold-bright:#E2C16E;
+  --line:#D7E1F0;
+  --text-main:#1B2638;
+  --text-sub:#5C6B82;
+  --danger:#C0392B;
+  --safe:#2E6B4F;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:"Hiragino Sans","Noto Sans JP",-apple-system,sans-serif;
+  background:var(--navy-deep);
+  color:var(--text-main);
+  overflow-x:hidden;
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.app{
+  max-width:900px;
+  margin:0 auto;
+  min-height:100vh;
+  background:var(--ice);
+  display:flex;
+  flex-direction:column;
+}
+
+/* ===== Header ===== */
+.header{
+  background:linear-gradient(135deg, var(--navy-deep), var(--navy));
+  color:#fff;
+  padding:18px 20px 16px;
+  position:relative;
+  overflow:hidden;
+}
+.header::after{
+  content:"";
+  position:absolute;
+  right:-40px;top:-60px;
+  width:180px;height:180px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(201,160,70,0.18), transparent 70%);
+}
+.header-top{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:8px;
+}
+.patient-chip{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:rgba(255,255,255,0.1);
+  border:1px solid rgba(201,160,70,0.4);
+  border-radius:20px;
+  padding:6px 6px 6px 14px;
+  font-size:13.5px;
+  font-weight:700;
+  color:var(--gold-bright);
+  white-space:nowrap;
+}
+.patient-change-btn{
+  background:rgba(255,255,255,0.12);
+  border-radius:14px;
+  padding:5px 10px;
+  font-size:11px;
+  font-weight:700;
+  color:#fff;
+  cursor:pointer;
+}
+.patient-change-btn:active{background:rgba(255,255,255,0.22);}
+
+.patient-gate{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:70px 24px 50px;
+  text-align:center;
+}
+.patient-gate-icon{font-size:46px;margin-bottom:14px;}
+.patient-gate-label{
+  font-size:15px;
+  font-weight:700;
+  color:var(--navy-deep);
+  margin-bottom:22px;
+}
+.patient-gate-input-wrap{
+  display:flex;
+  align-items:center;
+  background:#fff;
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  padding:14px 18px;
+  width:100%;
+  max-width:320px;
+  margin-bottom:22px;
+}
+.patient-gate-input-wrap input{
+  flex:1;
+  border:none;
+  outline:none;
+  font-size:19px;
+  font-weight:700;
+  color:var(--navy-deep);
+  background:transparent;
+  min-width:0;
+}
+.patient-gate-suffix{
+  font-size:14px;
+  color:var(--text-sub);
+  font-weight:600;
+  margin-left:6px;
+  white-space:nowrap;
+}
+.patient-gate-ok{
+  background:linear-gradient(135deg,var(--gold),var(--gold-bright));
+  color:var(--navy-deep);
+  border:none;
+  border-radius:14px;
+  padding:14px 60px;
+  font-size:16px;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 4px 14px rgba(201,160,70,0.35);
+}
+.patient-gate-ok:active{transform:scale(0.97);}
+
+.brand-eyebrow{
+  font-size:11px;
+  letter-spacing:0.12em;
+  color:var(--gold-bright);
+  font-weight:600;
+  text-transform:uppercase;
+}
+.title{
+  font-size:21px;
+  font-weight:700;
+  margin-top:2px;
+  letter-spacing:0.01em;
+}
+.subtitle{
+  font-size:11.5px;
+  color:#AFC2DE;
+  margin-top:4px;
+}
+
+/* species tabs */
+.species-tabs{
+  display:flex;
+  gap:8px;
+  margin-top:16px;
+  position:relative;
+  z-index:1;
+}
+.species-tab{
+  flex:1;
+  text-align:center;
+  padding:10px 0;
+  border-radius:10px;
+  font-size:14.5px;
+  font-weight:700;
+  border:1.5px solid rgba(255,255,255,0.18);
+  background:rgba(255,255,255,0.06);
+  color:#C7D5EA;
+  cursor:pointer;
+  transition:all .18s ease;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+.species-tab.active{
+  background:var(--gold);
+  border-color:var(--gold);
+  color:var(--navy-deep);
+}
+.species-tab .icon{font-size:16px;}
+
+/* mode tabs */
+.mode-tabs{
+  display:flex;
+  gap:10px;
+  background:#fff;
+  padding:14px 16px;
+  border-bottom:1px solid var(--line);
+}
+.mode-tab{
+  flex:1;
+  text-align:center;
+  padding:12px 4px;
+  border-radius:12px;
+  font-size:13px;
+  font-weight:700;
+  color:var(--navy-soft);
+  background:var(--ice-card);
+  border:1.5px solid var(--line);
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.mode-tab:active{transform:scale(0.97);}
+.mode-tab.active{
+  color:var(--navy-deep);
+  background:linear-gradient(135deg,#fdf3dc,#f8e6bd);
+  border-color:var(--gold);
+  box-shadow:0 2px 8px rgba(201,160,70,0.25);
+}
+
+/* ===== Weight input ===== */
+.weight-bar{
+  background:#fff;
+  padding:16px 20px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.weight-label{
+  font-size:12.5px;
+  color:var(--text-sub);
+  font-weight:600;
+  white-space:nowrap;
+}
+.weight-input-wrap{
+  flex:1;
+  display:flex;
+  align-items:center;
+  background:var(--ice-card);
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  padding:6px 14px;
+}
+.weight-input-wrap input{
+  flex:1;
+  border:none;
+  background:transparent;
+  font-size:24px;
+  font-weight:700;
+  font-family:"SF Mono","Menlo",monospace;
+  color:var(--navy-deep);
+  outline:none;
+  min-width:0;
+}
+.weight-input-wrap input::placeholder{color:#9FB0C8;font-weight:500;}
+.weight-unit{
+  font-size:14px;
+  color:var(--text-sub);
+  font-weight:600;
+  margin-left:6px;
+}
+
+
+/* protocol selector */
+.protocol-bar{
+  padding:14px 20px 4px;
+  background:#fff;
+}
+.procedure-tabs{
+  display:flex;
+  gap:8px;
+  margin-bottom:12px;
+}
+.procedure-tab{
+  flex:1;
+  text-align:center;
+  padding:12px 6px;
+  border-radius:10px;
+  border:1.5px solid var(--line);
+  background:var(--ice-card);
+  font-size:14px;
+  font-weight:700;
+  color:var(--text-main);
+  cursor:pointer;
+}
+.procedure-tab.active{
+  background:var(--navy-deep);
+  border-color:var(--navy-deep);
+  color:#fff;
+}
+.procedure-tab.active .gold-mark{color:var(--gold-bright);}
+
+/* ===== Drug list ===== */
+.list-section{
+  flex:1;
+  padding:14px 16px 100px;
+}
+.category-label{
+  font-size:11.5px;
+  font-weight:700;
+  color:var(--navy-soft);
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  margin:18px 6px 8px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.category-label::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:var(--line);
+}
+
+.group-section{
+  border-radius:16px;
+  border:1.5px solid var(--group-color, var(--line));
+  background:var(--group-color-soft, #fff);
+  padding:4px 10px 10px;
+  margin-bottom:16px;
+}
+.group-header{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 4px 8px;
+}
+.group-icon{
+  font-size:16px;
+  width:26px;height:26px;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:#fff;
+  flex-shrink:0;
+}
+.group-title{
+  font-size:13px;
+  font-weight:800;
+  color:var(--group-color, var(--navy-soft));
+  letter-spacing:0.02em;
+}
+.group-section .drug-card{
+  margin-bottom:8px;
+}
+.group-section .drug-card:last-child{
+  margin-bottom:0;
+}
+.category-label:first-child{margin-top:4px;}
+
+.drug-card{
+  background:#fff;
+  border-radius:14px;
+  border:1px solid var(--line);
+  margin-bottom:10px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 16px;
+  transition:opacity .15s;
+}
+.drug-card.unchecked{opacity:0.45;}
+.drug-checkbox{
+  width:22px;height:22px;
+  border-radius:6px;
+  border:2px solid var(--line);
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  background:#fff;
+}
+.drug-checkbox.checked{
+  background:var(--navy-deep);
+  border-color:var(--navy-deep);
+}
+.drug-checkbox.checked::after{
+  content:"✓";
+  color:var(--gold-bright);
+  font-size:13px;
+  font-weight:900;
+}
+.drug-name-wrap{flex:1;min-width:0;}
+.drug-name{
+  font-size:15.5px;
+  font-weight:700;
+  color:var(--text-main);
+}
+.drug-note{
+  font-size:11px;
+  color:var(--text-sub);
+  margin-top:2px;
+  line-height:1.4;
+}
+.drug-concentration-tag{
+  font-size:9.5px;
+  font-weight:700;
+  padding:2px 7px;
+  border-radius:5px;
+  background:var(--ice-card);
+  color:var(--navy-soft);
+  white-space:nowrap;
+  border:1px solid var(--line);
+  margin-top:5px;
+  display:inline-block;
+}
+
+.drug-dose-display{
+  text-align:right;
+  flex-shrink:0;
+  min-width:88px;
+}
+.drug-dose-value{
+  font-family:"SF Mono","Menlo",monospace;
+  font-size:24px;
+  font-weight:800;
+  color:#8a6a18;
+  line-height:1.1;
+}
+.drug-dose-value .unit{
+  font-size:13px;
+  font-weight:700;
+  margin-left:2px;
+}
+.drug-dose-sub{
+  font-size:10.5px;
+  color:var(--text-sub);
+  font-family:"SF Mono","Menlo",monospace;
+  margin-top:2px;
+}
+.dose-editable{
+  cursor:pointer;
+  border-bottom:1px dashed var(--navy-soft);
+  padding:0 1px;
+}
+.dose-editable.overridden{
+  color:#8a6a18;
+  font-weight:700;
+  border-bottom-color:var(--gold);
+}
+.dose-edit-input{
+  width:46px;
+  font-size:10.5px;
+  font-family:"SF Mono","Menlo",monospace;
+  border:1px solid var(--gold);
+  border-radius:4px;
+  padding:1px 3px;
+  text-align:center;
+  color:#8a6a18;
+  font-weight:700;
+  outline:none;
+}
+
+/* induction choice (プロポフォール/アルファキサロン選択) */
+.induction-choice{
+  background:#fff;
+  padding:14px 16px 4px;
+  border-bottom:1px solid var(--line);
+}
+.induction-label{
+  font-size:11.5px;
+  font-weight:700;
+  color:var(--navy-soft);
+  margin-bottom:8px;
+}
+.induction-options{
+  display:flex;
+  gap:8px;
+  margin-bottom:12px;
+}
+.induction-option{
+  flex:1;
+  text-align:center;
+  padding:11px 8px;
+  border-radius:10px;
+  border:1.5px solid var(--line);
+  background:var(--ice-card);
+  font-size:13.5px;
+  font-weight:700;
+  color:var(--text-main);
+  cursor:pointer;
+}
+.induction-option.active{
+  background:var(--gold);
+  border-color:var(--gold);
+  color:var(--navy-deep);
+}
+
+.empty-weight{
+  text-align:center;
+  padding:60px 30px;
+  color:var(--text-sub);
+}
+.empty-weight .icon{font-size:38px;margin-bottom:10px;}
+.empty-weight .msg{font-size:14px;font-weight:600;}
+
+/* footer disclaimer */
+.disclaimer{
+  position:fixed;
+  bottom:0;left:0;right:0;
+  max-width:900px;
+  margin:0 auto;
+  background:rgba(11,29,58,0.96);
+  color:#D8E3F2;
+  font-size:10.5px;
+  line-height:1.5;
+  padding:9px 18px;
+  padding-bottom:calc(9px + env(safe-area-inset-bottom));
+  text-align:center;
+  border-top:1px solid rgba(201,160,70,0.3);
+}
+.disclaimer b{color:var(--gold-bright);}
+
+.copy-toast{
+  position:fixed;
+  top:20px;left:50%;
+  transform:translateX(-50%) translateY(-20px);
+  background:var(--navy-deep);
+  color:var(--gold-bright);
+  padding:10px 22px;
+  border-radius:30px;
+  font-size:13px;
+  font-weight:700;
+  opacity:0;
+  transition:all .25s ease;
+  z-index:100;
+  pointer-events:none;
+  box-shadow:0 8px 24px rgba(0,0,0,0.25);
+}
+.copy-toast.show{
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+
+.copy-bar{
+  padding:0 16px 14px;
+}
+.copy-btn{
+  width:100%;
+  background:var(--navy-deep);
+  color:#fff;
+  border:none;
+  border-radius:12px;
+  padding:13px;
+  font-size:14px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  cursor:pointer;
+}
+.copy-btn .gold-dot{color:var(--gold-bright);}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="brand-eyebrow">にゅうた動物病院</div>
+        <div class="title">麻酔量計算</div>
+        <div class="subtitle" id="headerSubtitle">院内プロトコルに基づく投与量算出</div>
+      </div>
+      <div class="patient-chip" id="patientChip" style="display:none;">
+        <span id="patientNameDisplay"></span>
+        <span class="patient-change-btn" id="patientChangeBtn">変更</span>
+      </div>
+    </div>
+    <div class="species-tabs" id="speciesTabs" style="display:none;">
+      <div class="species-tab active" data-species="dog"><span class="icon">🐶</span>犬</div>
+      <div class="species-tab" data-species="cat"><span class="icon">🐱</span>猫</div>
+    </div>
+  </div>
+
+  <div class="patient-gate" id="patientGate">
+    <div class="patient-gate-icon">🐾</div>
+    <div class="patient-gate-label">患者名を入力してください</div>
+    <div class="patient-gate-input-wrap">
+      <input type="text" id="patientNameInput" placeholder="例：ぽち" autocomplete="off">
+      <span class="patient-gate-suffix">ちゃん</span>
+    </div>
+    <button class="patient-gate-ok" id="patientGateOk">OK</button>
+  </div>
+
+  <div id="mainContent" style="display:none;">
+
+    <div class="mode-tabs" id="procedureTabs"></div>
+
+    <div class="weight-bar">
+      <div class="weight-label">体重</div>
+      <div class="weight-input-wrap">
+        <input type="number" id="weightInput" inputmode="decimal" placeholder="0.0" step="0.1">
+        <div class="weight-unit">kg</div>
+      </div>
+    </div>
+
+    <div class="induction-choice" id="inductionChoice" style="display:none;">
+      <div class="induction-label">導入薬を選択</div>
+      <div class="induction-options" id="inductionOptions"></div>
+    </div>
+
+    <div class="list-section" id="listSection"></div>
+
+    <div class="copy-bar" id="copyBar" style="display:none;">
+      <button class="copy-btn" id="copyBtn"><span class="gold-dot">●</span> 用量一覧をコピー（カルテ用）</button>
+    </div>
+
+  </div>
+
+  <div class="disclaimer">
+    <b>⚠ 参考値です。</b>すべての用量データは院内プロトコルとして入力された値です。投与前に必ず内容を確認してください。
+  </div>
+</div>
+
+<div class="copy-toast" id="copyToast">クリップボードにコピーしました</div>
+
+<script>
+// ============================================================
+// 院内プロトコル データ
+// 同名薬剤（ブプレノルフィン・オンシオール・アンピシリン等）は
+// MASTER_DRUGS で一元管理し、各プロトコルから参照する
+// ============================================================
+
+const MASTER_DRUGS = {
+  med_diluted:    { name: "希釈メデトミジン", concentration: 0.001, dosePerKg: 0.1,  note: "鎮静・鎮痛", group: "premed" },
+  butorphanol:    { name: "ブトルファノール", concentration: 5,     dosePerKg: 0.04, note: "鎮痛・鎮静の補助", group: "premed" },
+  propofol:       { name: "プロポフォール",   concentration: 10,    dosePerKg: 0.6,  note: "導入薬", group: "induction" },
+  alfaxalone:     { name: "アルファキサロン", concentration: 10,    dosePerKg: { dog: 0.15, cat: 0.2 }, note: "導入薬", group: "induction" },
+  buprenorphine:  { name: "ブプレノルフィン", concentration: 0.2,   dosePerKg: 0.05, note: "鎮痛", group: "pain" },
+  onsior:         { name: "オンシオール",     concentration: 20,    dosePerKg: 0.1,  note: "消炎鎮痛", group: "pain" },
+  ampicillin:     { name: "アンピシリン",     concentration: 200,   dosePerKg: 0.1,  note: "抗菌薬", group: "other" },
+  atropine:       { name: "アトロピン",       concentration: 0.5,   dosePerKg: 0.05, note: "徐脈対応", group: "premed" },
+  medetomidine:   { name: "メデトミジン",     concentration: 0.1,   dosePerKg: 0.17, note: "鎮静・鎮痛", group: "premed" },
+  midazolam:      { name: "ミダゾラム",       concentration: 5,     dosePerKg: 0.02, note: "抗不安・筋弛緩", group: "premed" },
+  ketamine:       { name: "ケタミン",         concentration: 50,    dosePerKg: 0.07, note: "前投薬", group: "premed" },
+  atipamezole:    { name: "アチパメゾール",   concentration: 5,     dosePerKg: 0.035,note: "拮抗薬", group: "premed" },
+  tramadol:       { name: "トラマドール",     concentration: 50,    dosePerKg: { dog: 0.08, cat: 0.04 }, note: "鎮痛", group: "pain" },
+  morphine:       { name: "モルヒネ",         concentration: 10,    dosePerKg: 0.05, note: "鎮痛", group: "pain" },
+  marcaine:       { name: "マーカイン",       concentration: 50,    dosePerKg: { dog: 0.2, cat: 0.1 },  note: "局所麻酔", group: "pain" },
+  maropitant:     { name: "マロピタント",     concentration: 10,    dosePerKg: 0.1,  note: "制吐", group: "other" },
+  panoquell:      { name: "パノクエル",       concentration: 4,     dosePerKg: 0.1,  note: "制吐", group: "other" },
+  enrofloxacin:   { name: "エンロフロキサシン", concentration: 50,    dosePerKg: 0.1,  note: "抗菌薬", group: "other" },
+  cefazolin:      { name: "セファゾリン",     concentration: 200,   dosePerKg: 0.1,  note: "抗菌薬", group: "other" },
+  cefotaxime:     { name: "セフォタキシム",   concentration: 200,   dosePerKg: 0.1,  note: "抗菌薬", group: "other" }
+};
+
+const DRUG_GROUPS = [
+  { key: "premed",     label: "前投薬",               icon: "💤", color: "#5B7FBF" },
+  { key: "induction",  label: "導入",                 icon: "💉", color: "#C9A046" },
+  { key: "pain",       label: "疼痛",                 icon: "🩹", color: "#C0392B" },
+  { key: "other",      label: "その他（抗菌薬・補助薬）", icon: "🧪", color: "#5C8A6E" }
+];
+
+// プロトコル定義：犬去勢・犬避妊・猫避妊は共通セット
+const COMMON_SET = ["med_diluted", "butorphanol", "induction_choice", "buprenorphine", "onsior", "ampicillin", "atropine"];
+const CAT_NEUTER_SET = ["medetomidine", "midazolam", "ketamine", "buprenorphine", "atipamezole", "onsior", "ampicillin"];
+const DENTAL_SET = ["induction_choice", "butorphanol", "tramadol", "midazolam", "onsior", "ampicillin", "atropine", "morphine"];
+
+// マーカインは全プロトコル共通で末尾に自動付与する（getVisibleDrugsで処理）
+const ALWAYS_ADD = ["marcaine"];
+
+const PROCEDURES = {
+  dog: [
+    { key: "spay",   label: "避妊", drugIds: COMMON_SET },
+    { key: "neuter", label: "去勢", drugIds: COMMON_SET },
+    { key: "dental", label: "歯科処置", drugIds: DENTAL_SET },
+    { key: "free",   label: "自由選択", drugIds: null } // null = 全薬剤対象（チェックで絞り込み）
+  ],
+  cat: [
+    { key: "spay",   label: "避妊", drugIds: COMMON_SET },
+    { key: "neuter", label: "去勢", drugIds: CAT_NEUTER_SET },
+    { key: "dental", label: "歯科処置", drugIds: DENTAL_SET },
+    { key: "free",   label: "自由選択", drugIds: null }
+  ]
+};
+
+// 自由選択モードで対象にする薬剤id一覧（プレースホルダーを除く全種類）
+// ここに新しい薬剤を追加すれば自由選択に自動で増える
+const FREE_MODE_DRUG_IDS = Object.keys(MASTER_DRUGS);
+
+// ============================================================
+// 状態
+// ============================================================
+let currentSpecies = "dog";
+let currentProcedureKey = "spay";
+let inductionChoice = "propofol"; // propofol or alfaxalone
+let checkedFreeDrugs = new Set(FREE_MODE_DRUG_IDS); // 自由選択モードのチェック状態
+let doseOverrides = {}; // 自由選択モードでの一時的なml/kg上書き（リロードで消える）
+let patientName = "";
+
+function getBaseDosePerKg(drug){
+  if(typeof drug.dosePerKg === "object"){
+    return drug.dosePerKg[currentSpecies];
+  }
+  return drug.dosePerKg;
+}
+
+function getEffectiveDosePerKg(drug){
+  return (doseOverrides[drug.id] !== undefined) ? doseOverrides[drug.id] : getBaseDosePerKg(drug);
+}
+
+function resetPatientState(){
+  // 患者が切り替わるタイミングで、前の患者の状態を完全にリセットする
+  currentSpecies = "dog";
+  currentProcedureKey = "spay";
+  inductionChoice = "propofol";
+  checkedFreeDrugs = new Set(FREE_MODE_DRUG_IDS);
+  doseOverrides = {};
+  if(weightInput) weightInput.value = "";
+}
+
+const weightInput = document.getElementById("weightInput");
+const listSection = document.getElementById("listSection");
+const procedureTabs = document.getElementById("procedureTabs");
+const inductionChoiceBar = document.getElementById("inductionChoice");
+const inductionOptions = document.getElementById("inductionOptions");
+const copyBar = document.getElementById("copyBar");
+const patientGate = document.getElementById("patientGate");
+const mainContent = document.getElementById("mainContent");
+const patientChip = document.getElementById("patientChip");
+const speciesTabsEl = document.getElementById("speciesTabs");
+const patientNameInput = document.getElementById("patientNameInput");
+const patientNameDisplay = document.getElementById("patientNameDisplay");
+
+function fmt(num, digits){
+  if(num === null || num === undefined || isNaN(num)) return "—";
+  return num.toFixed(digits);
+}
+
+function getCurrentProcedure(){
+  return PROCEDURES[currentSpecies].find(p => p.key === currentProcedureKey);
+}
+
+function renderProcedureTabs(){
+  procedureTabs.innerHTML = "";
+  PROCEDURES[currentSpecies].forEach(proc => {
+    const tab = document.createElement("div");
+    tab.className = "mode-tab" + (currentProcedureKey === proc.key ? " active" : "");
+    tab.textContent = proc.label;
+    tab.addEventListener("click", () => {
+      currentProcedureKey = proc.key;
+      doseOverrides = {};
+      renderProcedureTabs();
+      renderList();
+    });
+    procedureTabs.appendChild(tab);
+  });
+}
+
+function renderInductionOptions(){
+  inductionOptions.innerHTML = "";
+  [["propofol","プロポフォール"], ["alfaxalone","アルファキサロン"]].forEach(([key, label]) => {
+    const opt = document.createElement("div");
+    opt.className = "induction-option" + (inductionChoice === key ? " active" : "");
+    opt.textContent = label;
+    opt.addEventListener("click", () => {
+      inductionChoice = key;
+      renderInductionOptions();
+      renderList();
+    });
+    inductionOptions.appendChild(opt);
+  });
+}
+
+function resolveDrugId(id){
+  // induction_choiceプレースホルダーを実際の薬剤idに変換
+  if(id === "induction_choice") return inductionChoice;
+  return id;
+}
+
+function getVisibleDrugs(){
+  const proc = getCurrentProcedure();
+
+  if(proc.key === "free"){
+    inductionChoiceBar.style.display = "none";
+    return FREE_MODE_DRUG_IDS.map(id => ({ id, ...MASTER_DRUGS[id] }));
+  }
+
+  const usesInductionChoice = proc.drugIds.includes("induction_choice");
+  inductionChoiceBar.style.display = usesInductionChoice ? "block" : "none";
+
+  const allIds = [...proc.drugIds, ...ALWAYS_ADD];
+
+  return allIds.map(id => {
+    const resolvedId = resolveDrugId(id);
+    return { id: resolvedId, ...MASTER_DRUGS[resolvedId] };
+  });
+}
+
+function renderList(){
+  const weight = parseFloat(weightInput.value);
+  listSection.innerHTML = "";
+
+  const drugs = getVisibleDrugs();
+  const isFree = currentProcedureKey === "free";
+
+  if(!weight || weight <= 0){
+    listSection.innerHTML = `
+      <div class="empty-weight">
+        <div class="icon">⚖️</div>
+        <div class="msg">体重を入力すると用量が表示されます</div>
+      </div>`;
+    copyBar.style.display = "none";
+    return;
+  }
+
+  function renderDrugCard(drug){
+    const isChecked = isFree ? checkedFreeDrugs.has(drug.id) : true;
+    const effectiveDose = getEffectiveDosePerKg(drug);
+    const ml = effectiveDose * weight;
+    const mg = drug.concentration ? ml * drug.concentration : null;
+    const isOverridden = doseOverrides[drug.id] !== undefined;
+
+    const card = document.createElement("div");
+    card.className = "drug-card" + (isFree && !isChecked ? " unchecked" : "");
+
+    const checkboxHtml = isFree
+      ? `<div class="drug-checkbox${isChecked ? " checked" : ""}" data-id="${drug.id}"></div>`
+      : "";
+
+    const doseSubHtml = isFree
+      ? `<span class="dose-editable${isOverridden ? " overridden" : ""}" data-id="${drug.id}">${effectiveDose}</span>mL/kg・${fmt(mg,1)}mg`
+      : `${effectiveDose}mL/kg・${fmt(mg,1)}mg`;
+
+    const doseHtml = isChecked
+      ? `<div class="drug-dose-display">
+           <div class="drug-dose-value">${fmt(ml,2)}<span class="unit">mL</span></div>
+           <div class="drug-dose-sub">${doseSubHtml}</div>
+         </div>`
+      : `<div class="drug-dose-display"><div class="drug-dose-sub">非表示</div></div>`;
+
+    card.innerHTML = `
+      ${checkboxHtml}
+      <div class="drug-name-wrap">
+        <div class="drug-name">${drug.name}</div>
+        <div class="drug-note">${drug.note}</div>
+        <div class="drug-concentration-tag">${drug.concentration}mg/mL</div>
+      </div>
+      ${doseHtml}`;
+
+    if(isFree){
+      const cb = card.querySelector(".drug-checkbox");
+      cb.addEventListener("click", () => {
+        if(checkedFreeDrugs.has(drug.id)) checkedFreeDrugs.delete(drug.id);
+        else checkedFreeDrugs.add(drug.id);
+        renderList();
+      });
+
+      const editable = card.querySelector(".dose-editable");
+      if(editable){
+        editable.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const input = document.createElement("input");
+          input.type = "number";
+          input.inputMode = "decimal";
+          input.step = "0.01";
+          input.className = "dose-edit-input";
+          input.value = effectiveDose;
+          editable.replaceWith(input);
+          input.focus();
+          input.select();
+
+          function commit(){
+            const val = parseFloat(input.value);
+            if(!isNaN(val) && val > 0){
+              if(val === getBaseDosePerKg(drug)){
+                delete doseOverrides[drug.id];
+              } else {
+                doseOverrides[drug.id] = val;
+              }
+            }
+            renderList();
+          }
+          input.addEventListener("blur", commit);
+          input.addEventListener("keydown", (ev) => {
+            if(ev.key === "Enter"){ input.blur(); }
+          });
+        });
+      }
+    }
+
+    return card;
+  }
+
+  if(isFree){
+    DRUG_GROUPS.forEach(grp => {
+      const groupDrugs = drugs.filter(d => d.group === grp.key);
+      if(groupDrugs.length === 0) return;
+
+      const section = document.createElement("div");
+      section.className = "group-section";
+      section.style.setProperty("--group-color", grp.color);
+      section.style.setProperty("--group-color-soft", grp.color + "0D"); // 5%透明背景
+
+      const header = document.createElement("div");
+      header.className = "group-header";
+      header.innerHTML = `<div class="group-icon">${grp.icon}</div><div class="group-title">${grp.label}</div>`;
+      section.appendChild(header);
+
+      groupDrugs.forEach(drug => section.appendChild(renderDrugCard(drug)));
+      listSection.appendChild(section);
+    });
+  } else {
+    drugs.forEach(drug => listSection.appendChild(renderDrugCard(drug)));
+  }
+
+  copyBar.style.display = "block";
+}
+
+function buildCopyText(){
+  const weight = parseFloat(weightInput.value);
+  if(!weight) return "";
+  const speciesLabel = currentSpecies === "dog" ? "犬" : "猫";
+  const proc = getCurrentProcedure();
+  const isFree = currentProcedureKey === "free";
+  let lines = [];
+  lines.push(`【麻酔量計算】${speciesLabel}・${proc.label}　体重 ${weight}kg`);
+  lines.push("");
+
+  const drugs = getVisibleDrugs();
+  drugs.forEach(drug => {
+    if(isFree && !checkedFreeDrugs.has(drug.id)) return;
+    const ml = getEffectiveDosePerKg(drug) * weight;
+    lines.push(`${drug.name}：${fmt(ml,2)}mL`);
+  });
+
+  lines.push("");
+  lines.push("※院内プロトコルに基づく用量。投与前に必ず確認してください。");
+  return lines.join("\n");
+}
+
+document.querySelectorAll(".species-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".species-tab").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    currentSpecies = tab.dataset.species;
+    currentProcedureKey = PROCEDURES[currentSpecies][0].key;
+    doseOverrides = {};
+    renderProcedureTabs();
+    renderList();
+  });
+});
+
+weightInput.addEventListener("input", renderList);
+
+document.getElementById("copyBtn").addEventListener("click", () => {
+  const text = buildCopyText();
+  if(!text) return;
+  navigator.clipboard.writeText(text).then(() => {
+    const toast = document.getElementById("copyToast");
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 1800);
+  }).catch(() => {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    const toast = document.getElementById("copyToast");
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 1800);
+  });
+});
+
+renderProcedureTabs();
+renderInductionOptions();
+renderList();
+
+// ============================================================
+// 患者ゲート（名前入力→OK / 変更）
+// ============================================================
+function showMainContent(){
+  patientGate.style.display = "none";
+  mainContent.style.display = "block";
+  speciesTabsEl.style.display = "flex";
+  patientChip.style.display = "flex";
+}
+
+function showPatientGate(){
+  patientGate.style.display = "flex";
+  mainContent.style.display = "none";
+  speciesTabsEl.style.display = "none";
+  patientChip.style.display = "none";
+  patientNameInput.value = "";
+  setTimeout(() => patientNameInput.focus(), 50);
+}
+
+function confirmPatient(){
+  const name = patientNameInput.value.trim();
+  if(!name) {
+    patientNameInput.focus();
+    return;
+  }
+  patientName = name;
+  patientNameDisplay.textContent = patientName + "ちゃん";
+  showMainContent();
+}
+
+document.getElementById("patientGateOk").addEventListener("click", confirmPatient);
+patientNameInput.addEventListener("keydown", (e) => {
+  if(e.key === "Enter") confirmPatient();
+});
+
+document.getElementById("patientChangeBtn").addEventListener("click", () => {
+  resetPatientState();
+  document.querySelectorAll(".species-tab").forEach(t => t.classList.remove("active"));
+  document.querySelector('.species-tab[data-species="dog"]').classList.add("active");
+  renderProcedureTabs();
+  renderInductionOptions();
+  renderList();
+  showPatientGate();
+});
+
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js");
+}
+</script>
+</body>
+</html>
